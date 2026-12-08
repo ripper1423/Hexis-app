@@ -1,5 +1,10 @@
 import { Composition } from "remotion";
 import { HexisIntro, hexisIntroSchema } from "./HexisIntro";
+import {
+  REEL_DURACION,
+  REEL_FPS,
+  ReelSobrecompensacion,
+} from "./reels/sobrecompensacion/ReelSobrecompensacion";
 
 const defaultProps = {
   titulo: "HEXIS",
@@ -31,6 +36,15 @@ export const RemotionRoot: React.FC = () => {
         height={1920}
         schema={hexisIntroSchema}
         defaultProps={defaultProps}
+      />
+      {/* Reel para novatos: sobrecompensación (< 60 s) */}
+      <Composition
+        id="ReelSobrecompensacion"
+        component={ReelSobrecompensacion}
+        durationInFrames={REEL_DURACION}
+        fps={REEL_FPS}
+        width={1080}
+        height={1920}
       />
     </>
   );

@@ -16,7 +16,27 @@ npm run studio        # editor visual en http://localhost:3000
 npm run render        # out/hexis-intro.mp4          (1920x1080, 16:9)
 npm run render:story  # out/hexis-intro-vertical.mp4 (1080x1920, Reels/TikTok)
 npm run still         # out/hexis-intro.png          (un fotograma)
+npm run render:reel   # out/reel-sobrecompensacion.mp4 (reel 9:16, 57 s)
 ```
+
+## Reels
+
+### Sobrecompensación (para novatos)
+
+`ReelSobrecompensacion` · 1080x1920 · 30 fps · 57,5 s · sin música (añádela en
+Instagram/TikTok). Basado en el bloque «Fundamentos y carga» de las fichas de
+estudio:
+
+1. Gancho: «¿Entrenas duro y no mejoras?»
+2. La curva paso a paso: entreno → fatiga → recuperación → supercompensación → se pierde
+3. Cuándo volver a entrenar: demasiado pronto / demasiado tarde / en el momento justo
+4. Cuánto descansar: sprints 5–8 h, cardio 24–48 h, fuerza 24–72 h (Bompa)
+5. La fórmula: entrena + descansa = progresa (sobrecarga progresiva)
+6. Cierre HEXIS + «Guárdalo para tu próximo entreno»
+
+Las escenas están en `src/reels/sobrecompensacion/escenas/`; la duración de cada
+una, en `ReelSobrecompensacion.tsx`. Todo el texto queda dentro de la zona
+segura de Reels (lejos de la barra inferior y los iconos de la derecha).
 
 La primera vez que renderiza, Remotion descarga su propio Chrome Headless Shell.
 Si la red no lo permite, usa un Chrome/Chromium que ya tengas:
@@ -31,6 +51,7 @@ video/
     ├── index.ts         → registerRoot
     ├── Root.tsx         → composiciones (16:9 y 9:16)
     ├── HexisIntro.tsx   → intro: estatua + título + lema
+    ├── reels/           → un reel por carpeta
     └── brand.ts         → colores y fuentes de la app (dorado #C8AA50, Playfair, Poppins)
 ```
 
