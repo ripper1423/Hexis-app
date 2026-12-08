@@ -14,13 +14,15 @@ import { ramp } from "../anim";
 const MINI =
   "M 0 60 L 60 60 C 85 60, 95 110, 125 110 C 155 110, 165 85, 180 60 C 195 35, 210 20, 240 20 C 270 20, 290 60, 340 60";
 
-export const Gancho: React.FC = () => {
+export type GanchoCues = { l1: number; l2: number; sub: number; trazo: [number, number] };
+
+export const Gancho: React.FC<{ c: GanchoCues }> = ({ c }) => {
   const f = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
-  const l1 = spring({ frame: f - 4, fps, config: { damping: 200 } });
-  const l2 = spring({ frame: f - 16, fps, config: { damping: 200 } });
-  const sub = ramp(f, 50, 68);
-  const trazo = evolvePath(ramp(f, 62, 120), MINI);
+  const l1 = spring({ frame: f - c.l1, fps, config: { damping: 200 } });
+  const l2 = spring({ frame: f - c.l2, fps, config: { damping: 200 } });
+  const sub = ramp(f, c.sub, c.sub + 18);
+  const trazo = evolvePath(ramp(f, c.trazo[0], c.trazo[1]), MINI);
 
   return (
     <AbsoluteFill>

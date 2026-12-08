@@ -11,12 +11,14 @@ import { BG, GOLD, GREY, PLAYFAIR, POPPINS, WHITE } from "../../../brand";
 import { ramp } from "../anim";
 import { Guardar } from "../iconos";
 
-export const Cierre: React.FC = () => {
+export type CierreCues = { titulo: number; linea: number; cta: number };
+
+export const Cierre: React.FC<{ c: CierreCues }> = ({ c }) => {
   const f = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
-  const titulo = spring({ frame: f - 6, fps, config: { damping: 200 } });
-  const linea = ramp(f, 20, 40);
-  const cta = ramp(f, 34, 50);
+  const titulo = spring({ frame: f - c.titulo, fps, config: { damping: 200 } });
+  const linea = ramp(f, c.linea, c.linea + 20);
+  const cta = ramp(f, c.cta, c.cta + 16);
 
   return (
     <AbsoluteFill>

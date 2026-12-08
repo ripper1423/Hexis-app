@@ -8,6 +8,7 @@
     "render": "remotion render HexisIntro out/hexis-intro.mp4",
     "render:story": "remotion render HexisIntroVertical out/hexis-intro-vertical.mp4",
     "render:reel": "remotion render ReelSobrecompensacion out/reel-sobrecompensacion.mp4 --crf=18 --enforce-audio-track",
+    "render:reel:voz": "remotion render ReelSobrecompensacionVoz out/reel-sobrecompensacion-voz.mp4 --crf=18",
     "still": "remotion still HexisIntro out/hexis-intro.png --frame=60",
     "upgrade": "remotion upgrade"
   },

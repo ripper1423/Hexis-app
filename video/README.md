@@ -16,7 +16,8 @@ npm run studio        # editor visual en http://localhost:3000
 npm run render        # out/hexis-intro.mp4          (1920x1080, 16:9)
 npm run render:story  # out/hexis-intro-vertical.mp4 (1080x1920, Reels/TikTok)
 npm run still         # out/hexis-intro.png          (un fotograma)
-npm run render:reel   # out/reel-sobrecompensacion.mp4 (reel 9:16, 57 s)
+npm run render:reel   # out/reel-sobrecompensacion.mp4 (reel 9:16, 57 s, sin voz)
+npm run render:reel:voz  # out/reel-sobrecompensacion-voz.mp4 (con locución, 56 s)
 ```
 
 ## Reels
@@ -34,8 +35,19 @@ estudio:
 5. La fórmula: entrena + descansa = progresa (sobrecarga progresiva)
 6. Cierre HEXIS + «Guárdalo para tu próximo entreno»
 
-Las escenas están en `src/reels/sobrecompensacion/escenas/`; la duración de cada
-una, en `ReelSobrecompensacion.tsx`. Todo el texto queda dentro de la zona
+Hay dos versiones (`src/reels/sobrecompensacion/versiones.tsx`):
+
+- `ReelSobrecompensacion`: sin voz, 57,5 s, incluye «¿Cuánto descansar?».
+- `ReelSobrecompensacionVoz`: con la locución grabada, 56 s. El audio va en
+  `public/voz/sobrecompensacion.m4a` (normalizado a -14 LUFS) y **no se sube a
+  git** porque el repo es público: cópialo ahí antes de renderizar. Cada animación está puesta en el segundo exacto en que se
+  dice la frase (transcripción palabra a palabra). La locución no incluye la
+  parte de los tiempos de descanso, así que esa escena no aparece.
+
+Si regrabas la voz, cambia ese archivo y ajusta los segundos de `CON_VOZ` en
+`versiones.tsx` (cada uno lleva al lado la frase que lo marca).
+
+Las escenas están en `src/reels/sobrecompensacion/escenas/`. Todo el texto queda dentro de la zona
 segura de Reels (lejos de la barra inferior y los iconos de la derecha).
 
 La primera vez que renderiza, Remotion descarga su propio Chrome Headless Shell.

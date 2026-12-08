@@ -32,30 +32,35 @@ const TRAMOS = [
 const CURVA = TRAMOS.join(" ");
 const LARGOS = TRAMOS.map((_, i) => getLength(TRAMOS.slice(0, i + 1).join(" ")));
 
-// Cuándo se dibuja cada tramo (fotogramas)
-const DIBUJO_F = [20, 60, 200, 240, 310, 345, 400, 440, 510, 555];
+// Largo dibujado al final de cada fotograma clave de `dibujo`
 const DIBUJO_L = [0, LARGOS[0], LARGOS[0], LARGOS[1], LARGOS[1], LARGOS[2], LARGOS[2], LARGOS[3], LARGOS[3], LARGOS[4]];
 
+/** Tiempos de la escena, en fotogramas desde su inicio */
+export type CurvaCues = {
+  base: [number, number]; // se dibuja la línea del nivel de hoy
+  dibujo: number[]; // 10 valores: inicio y fin de cada uno de los 5 tramos
+  rotulos: number[]; // inicio de cada rótulo (dura hasta el siguiente)
+  insignias: [number, number, number, number];
+  estimulo: number;
+  brillo: number;
+  flecha: number;
+  enfasis?: { rotulo: number; en: number }; // pulso del título al nombrarlo
+};
+
 type Rotulo = {
-  desde: number;
-  hasta: number;
   titulo: string;
   color: string;
   texto?: React.ReactNode;
 };
 
 const ROTULOS: Rotulo[] = [
-  { desde: 25, hasta: 110, titulo: "Esta línea es tu nivel de hoy", color: WHITE },
+  { titulo: "Esta línea es tu nivel de hoy", color: WHITE },
   {
-    desde: 110,
-    hasta: 200,
     titulo: "1 · Entrenas",
     color: GOLD,
     texto: "Le pones un reto a tu cuerpo.",
   },
   {
-    desde: 200,
-    hasta: 310,
     titulo: "2 · Fatiga",
     color: RED,
     texto: (
@@ -65,15 +70,11 @@ const ROTULOS: Rotulo[] = [
     ),
   },
   {
-    desde: 310,
-    hasta: 400,
     titulo: "3 · Recuperación",
     color: TEAL,
     texto: "Comer bien y dormir reparan el músculo.",
   },
   {
-    desde: 400,
-    hasta: 510,
     titulo: "4 · Supercompensación",
     color: GOLD,
     texto: (
@@ -83,15 +84,11 @@ const ROTULOS: Rotulo[] = [
     ),
   },
   {
-    desde: 510,
-    hasta: 590,
     titulo: "¿Y si no vuelves a entrenar?",
     color: GREY,
     texto: "La mejora se pierde y vuelves al inicio.",
   },
   {
-    desde: 590,
-    hasta: Infinity,
     titulo: "La clave",
     color: GOLD,
     texto: (
@@ -131,19 +128,19 @@ const Insignia: React.FC<{ x: number; y: number; n: number; color: string; desde
 
 const PuntaFlecha = "677,166 650,160 670,141";
 
-export const Curva: React.FC = () => {
+export const Curva: React.FC<{ c: CurvaCues }> = ({ c }) => {
   const f = useCurrentFrame();
 
-  const largo = interpolate(f, DIBUJO_F, DIBUJO_L, CLAMP);
+  const largo = interpolate(f, c.dibujo, DIBUJO_L, CLAMP);
   const punto = getPointAtLength(CURVA, Math.max(largo, 0.01)) ?? { x: 40, y: BASE };
   const total = LARGOS[LARGOS.length - 1];
 
-  const lineaBase = ramp(f, 15, 50);
+  const lineaBase = ramp(f, c.base[0], c.base[1]);
   const ejes = ramp(f, 5, 25);
   const pulso = 0.65 + 0.35 * Math.sin(f / 5);
-  const brillo = ventana(f, 425, Infinity, 15) * pulso;
-  const estimulo = ramp(f, 110, 140);
-  const flecha = evolvePath(ramp(f, 595, 625), "M 810 40 Q 760 130 650 160");
+  const brillo = ventana(f, c.brillo, Infinity, 15) * pulso;
+  const estimulo = ramp(f, c.estimulo, c.estimulo + 30);
+  const flecha = evolvePath(ramp(f, c.flecha, c.flecha + 30), "M 810 40 Q 760 130 650 160");
   const relleno = `${CURVA} L 860 ${BASE} L 40 ${BASE} Z`;
 
   return (
@@ -151,10 +148,16 @@ export const Curva: React.FC = () => {
       <Marca />
       <Titulo>Tu cuerpo responde así</Titulo>
 
-      {ROTULOS.map((r) => {
-        const o = ventana(f, r.desde, r.hasta);
+      {ROTULOS.map((r, i) => {
+        const desde = c.rotulos[i];
+        const hasta = c.rotulos[i + 1] ?? Infinity;
+        const o = ventana(f, desde, hasta);
         if (o <= 0) return null;
-        const entra = ramp(f, r.desde, r.desde + 12);
+        const entra = ramp(f, desde, desde + 12);
+        const pulsoTitulo =
+          c.enfasis && c.enfasis.rotulo === i
+            ? interpolate(f, [c.enfasis.en, c.enfasis.en + 5, c.enfasis.en + 20], [0, 1, 0], CLAMP)
+            : 0;
         return (
           <div
             key={r.titulo}
@@ -175,6 +178,7 @@ export const Curva: React.FC = () => {
                 fontSize: 62,
                 lineHeight: 1.12,
                 color: r.color,
+                transform: `scale(${1 + 0.1 * pulsoTitulo})`,
               }}
             >
               {r.titulo}
@@ -301,7 +305,7 @@ export const Curva: React.FC = () => {
           strokeWidth={4}
           opacity={estimulo > 0 && estimulo < 1 ? 1 - estimulo : 0}
         />
-        <g opacity={ramp(f, 110, 125)} transform="translate(118 362)">
+        <g opacity={ramp(f, c.estimulo, c.estimulo + 15)} transform="translate(118 362)">
           <Mancuerna size={64} />
         </g>
 
@@ -313,13 +317,13 @@ export const Curva: React.FC = () => {
           fill={WHITE}
           stroke={BG}
           strokeWidth={4}
-          opacity={ramp(f, 15, 25)}
+          opacity={ramp(f, c.dibujo[0] - 5, c.dibujo[0] + 5)}
         />
 
-        <Insignia x={190} y={268} n={1} color={GOLD} desde={110} />
-        <Insignia x={330} y={560} n={2} color={RED} desde={215} />
-        <Insignia x={525} y={372} n={3} color={TEAL} desde={325} />
-        <Insignia x={610} y={108} n={4} color={GOLD} desde={420} />
+        <Insignia x={190} y={268} n={1} color={GOLD} desde={c.insignias[0]} />
+        <Insignia x={330} y={560} n={2} color={RED} desde={c.insignias[1]} />
+        <Insignia x={525} y={372} n={3} color={TEAL} desde={c.insignias[2]} />
+        <Insignia x={610} y={108} n={4} color={GOLD} desde={c.insignias[3]} />
 
         {/* flecha final hacia el pico */}
         <path
@@ -338,7 +342,7 @@ export const Curva: React.FC = () => {
           strokeWidth={5}
           strokeLinecap="round"
           strokeLinejoin="round"
-          opacity={ramp(f, 620, 628)}
+          opacity={ramp(f, c.flecha + 25, c.flecha + 33)}
         />
         <text
           x={815}
@@ -348,7 +352,7 @@ export const Curva: React.FC = () => {
           fontWeight={700}
           fontSize={34}
           fill={WHITE}
-          opacity={ramp(f, 595, 610)}
+          opacity={ramp(f, c.flecha, c.flecha + 15)}
         >
           ¡Aquí!
         </text>

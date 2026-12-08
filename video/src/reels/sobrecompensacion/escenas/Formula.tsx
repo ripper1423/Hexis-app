@@ -10,11 +10,13 @@ const PIEZAS = [
   { Icono: Subida, texto: "Progresa" },
 ];
 
-export const Formula: React.FC = () => {
+export type FormulaCues = { piezas: [number, number, number]; linea: number; nota: number };
+
+export const Formula: React.FC<{ c: FormulaCues }> = ({ c }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const linea = ramp(f, 85, 103);
-  const nota = ramp(f, 105, 120);
+  const linea = ramp(f, c.linea, c.linea + 18);
+  const nota = ramp(f, c.nota, c.nota + 15);
 
   return (
     <AbsoluteFill>
@@ -33,8 +35,8 @@ export const Formula: React.FC = () => {
         }}
       >
         {PIEZAS.map(({ Icono, texto }, i) => {
-          const s = spring({ frame: f - (10 + i * 25), fps, config: { damping: 12, stiffness: 160 } });
-          const op = ramp(f, 2 + i * 25, 14 + i * 25);
+          const s = spring({ frame: f - c.piezas[i], fps, config: { damping: 12, stiffness: 160 } });
+          const op = ramp(f, c.piezas[i] - 8, c.piezas[i] + 4);
           return (
             <div key={texto} style={{ display: "flex", alignItems: "center", gap: 26 }}>
               {i > 0 ? (

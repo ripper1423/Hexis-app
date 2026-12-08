@@ -24,7 +24,14 @@ type Fila = {
   base: number; // y del nivel inicial dentro del gráfico
   puntos: [number, number][]; // (tiempo, nivel)
   estimulos: number[]; // tiempos en los que se vuelve a entrenar
-  inicio: number;
+};
+
+/** Tiempos de la escena, en fotogramas desde su inicio */
+export type EscenariosCues = {
+  filas: { inicio: number; fin: number; veredicto: number }[];
+  atenua: number;
+  leyenda: number;
+  sobreentreno?: number; // etiqueta extra en «Demasiado pronto»
 };
 
 const FILAS: Fila[] = [
@@ -36,7 +43,6 @@ const FILAS: Fila[] = [
     base: 50,
     puntos: [[0, 0], [0.9, -1], [1.6, -0.45], [2.5, -1.45], [3.2, -0.9], [4.1, -1.9], [4.8, -1.35], [5.7, -2.35], [6.4, -1.8]],
     estimulos: [0, 1.6, 3.2, 4.8],
-    inicio: 30,
   },
   {
     etiqueta: "Demasiado tarde",
@@ -46,7 +52,6 @@ const FILAS: Fila[] = [
     base: 125,
     puntos: [[0, 0], [0.9, -1], [1.9, 0.6], [2.9, 0], [3.4, 0], [4.3, -1], [5.3, 0.6], [6.4, 0]],
     estimulos: [0, 3.4],
-    inicio: 140,
   },
   {
     etiqueta: "En el momento justo",
@@ -56,13 +61,12 @@ const FILAS: Fila[] = [
     base: 172,
     puntos: [[0, 0], [0.9, -1], [1.9, 0.6], [2.8, -0.4], [3.8, 1.2], [4.7, 0.2], [5.7, 1.8], [6.4, 1.5]],
     estimulos: [0, 1.9, 3.8, 5.7],
-    inicio: 250,
   },
 ];
 
 const aX = (t: number) => 20 + (t / T_MAX) * (ANCHO - 40);
 
-export const Escenarios: React.FC = () => {
+export const Escenarios: React.FC<{ c: EscenariosCues }> = ({ c }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
 
@@ -74,15 +78,20 @@ export const Escenarios: React.FC = () => {
       {FILAS.map((r, i) => {
         const nivelY = (n: number) => r.base - n * ESCALA;
         const d = curvaSuave(r.puntos.map(([t, n]) => [aX(t), nivelY(n)]));
-        const p = ramp(f, r.inicio, r.inicio + 75);
+        const t = c.filas[i];
+        const p = ramp(f, t.inicio, t.fin);
         const trazo = evolvePath(p, d);
-        const etiqueta = ramp(f, r.inicio - 12, r.inicio + 4);
+        const etiqueta = ramp(f, t.inicio - 12, t.inicio + 4);
         const veredicto = spring({
-          frame: f - (r.inicio + 70),
+          frame: f - t.veredicto,
           fps,
           config: { damping: 14, stiffness: 160 },
         });
-        const atenua = i < 2 ? interpolate(f, [355, 375], [1, 0.3], CLAMP) : 1;
+        const atenua = i < 2 ? interpolate(f, [c.atenua, c.atenua + 20], [1, 0.3], CLAMP) : 1;
+        const sobre =
+          i === 0 && c.sobreentreno !== undefined
+            ? spring({ frame: f - c.sobreentreno, fps, config: { damping: 12, stiffness: 170 } })
+            : 0;
         const top = 530 + i * 310;
 
         return (
@@ -164,6 +173,28 @@ export const Escenarios: React.FC = () => {
                 );
               })}
             </svg>
+            {sobre > 0 ? (
+              <div
+                style={{
+                  position: "absolute",
+                  top: 64 - 6,
+                  right: 20,
+                  padding: "2px 20px",
+                  borderRadius: 999,
+                  border: `2px solid ${RED}`,
+                  background: "rgba(200,106,106,0.15)",
+                  fontFamily: POPPINS,
+                  fontWeight: 700,
+                  fontSize: 30,
+                  color: RED,
+                  opacity: Math.min(1, sobre),
+                  transform: `scale(${sobre})`,
+                  transformOrigin: "right center",
+                }}
+              >
+                Sobreentreno
+              </div>
+            ) : null}
           </div>
         );
       })}
@@ -177,7 +208,7 @@ export const Escenarios: React.FC = () => {
           fontFamily: POPPINS,
           fontSize: 32,
           color: GREY,
-          opacity: ramp(f, 40, 60),
+          opacity: ramp(f, c.leyenda, c.leyenda + 20),
           display: "flex",
           justifyContent: "center",
           alignItems: "center",

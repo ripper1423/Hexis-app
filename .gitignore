@@ -2,3 +2,6 @@ node_modules
 .env
 build
 .DS_Store
+
+# Locuciones de los reels (no se publican: el repo es público)
+public/voz/

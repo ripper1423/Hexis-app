@@ -3,7 +3,9 @@ import { HexisIntro, hexisIntroSchema } from "./HexisIntro";
 import {
   REEL_DURACION,
   REEL_FPS,
+  REEL_VOZ_DURACION,
   ReelSobrecompensacion,
+  ReelSobrecompensacionVoz,
 } from "./reels/sobrecompensacion/ReelSobrecompensacion";
 
 const defaultProps = {
@@ -42,6 +44,15 @@ export const RemotionRoot: React.FC = () => {
         id="ReelSobrecompensacion"
         component={ReelSobrecompensacion}
         durationInFrames={REEL_DURACION}
+        fps={REEL_FPS}
+        width={1080}
+        height={1920}
+      />
+      {/* El mismo reel sincronizado con la locución grabada (56 s) */}
+      <Composition
+        id="ReelSobrecompensacionVoz"
+        component={ReelSobrecompensacionVoz}
+        durationInFrames={REEL_VOZ_DURACION}
         fps={REEL_FPS}
         width={1080}
         height={1920}
