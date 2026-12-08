@@ -15,6 +15,7 @@ hexis-project/
 │   │   └── profiles.js     → 5 perfiles HEXIS, workouts, meals
 │   ├── App.js              → App completa
 │   └── index.js            → Entry point
+├── video/                  → Vídeos con Remotion (proyecto aparte, ver video/README.md)
 └── package.json
 ```
 

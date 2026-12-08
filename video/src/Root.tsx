@@ -1,0 +1,37 @@
+import { Composition } from "remotion";
+import { HexisIntro, hexisIntroSchema } from "./HexisIntro";
+
+const defaultProps = {
+  titulo: "HEXIS",
+  lema: "Fortaleza del cuerpo. Claridad de la mente.",
+  imagen: "estatuas/estatua_atlas.jpg",
+};
+
+export const RemotionRoot: React.FC = () => {
+  return (
+    <>
+      {/* Horizontal 16:9 (YouTube, web) */}
+      <Composition
+        id="HexisIntro"
+        component={HexisIntro}
+        durationInFrames={150}
+        fps={30}
+        width={1920}
+        height={1080}
+        schema={hexisIntroSchema}
+        defaultProps={defaultProps}
+      />
+      {/* Vertical 9:16 (Reels, TikTok, Stories) */}
+      <Composition
+        id="HexisIntroVertical"
+        component={HexisIntro}
+        durationInFrames={150}
+        fps={30}
+        width={1080}
+        height={1920}
+        schema={hexisIntroSchema}
+        defaultProps={defaultProps}
+      />
+    </>
+  );
+};

@@ -1,0 +1,25 @@
+{
+  "name": "hexis-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vídeos programáticos de HEXIS con Remotion",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render HexisIntro out/hexis-intro.mp4",
+    "render:story": "remotion render HexisIntroVertical out/hexis-intro-vertical.mp4",
+    "still": "remotion still HexisIntro out/hexis-intro.png --frame=60",
+    "upgrade": "remotion upgrade"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.549",
+    "@remotion/google-fonts": "4.0.549",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.549",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.32",
+    "typescript": "^7.0.2"
+  }
+}
